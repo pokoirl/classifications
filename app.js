@@ -111,7 +111,7 @@ function renderQuestion(c, head) {
 function isCorrect(c, text) {
   if (!text.trim()) return false;
   if ((S.accepted[c.id] || []).includes(answerKey(text))) return true;   // déjà validée par « J'avais juste »
-  return c.kind === 'code' ? checkCode(c.keys, text) : checkTerms(c.keys, text);
+  return c.kind === 'code' ? checkCode(c.keys, text, `${c.systeme} ${c.ask}`) : checkTerms(c.keys, text);
 }
 
 async function submit(c, text) {

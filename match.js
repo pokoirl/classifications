@@ -97,14 +97,25 @@ export function checkTerms(terms, answer) {
 }
 
 // Codes (grade, classe, stade…) : exacts, sans tenir compte de la casse, des espaces, tirets et points.
+// Le nom du système et les mots génériques sont ignorés des deux côtés : « BI-RADS 2 » = « catégorie 2 » = « 2 ».
+const GENERIC = ['categorie', 'grade', 'stade', 'type', 'classe', 'score', 'niveau', 'segment', 'groupe', 'cat', 'gr'];
+function stripCtx(s, ctx) {
+  const toks = stripAccents(baseClean(s)).split(/[^0-9a-z<>=%.]+/).filter(Boolean);
+  const kept = toks.filter(t => !ctx.has(t));
+  return (kept.length ? kept : toks).join('');
+}
 function codeNorm(s) {
   return stripAccents(baseClean(s)).replace(/[\s.\-]/g, '');
 }
-export function checkCode(codes, answer) {
+export function checkCode(codes, answer, context = '') {
   const a = codeNorm(answer);
   if (!a) return false;
+  const words = x => stripAccents(baseClean(x)).split(/[^0-9a-z]+/).filter(Boolean);
+  const own = new Set(codes.flatMap(words));               // ne jamais retirer le code lui-même
+  const ctx = new Set([...GENERIC, ...GENERIC.map(g => g + 's'), ...words(context)].filter(w => !own.has(w)));
   for (const c of codes) {
     if (codeNorm(c) === a) return true;
+    if (stripCtx(c, ctx) === stripCtx(answer, ctx)) return true;
     // Codes longs (noms d'entités : « Cystadénome séreux ») : mêmes règles que les termes
     if (/\s/.test(String(c).trim()) && codeNorm(c).length > 6 && termFound(c, answer)) return true;
   }

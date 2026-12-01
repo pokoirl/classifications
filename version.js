@@ -1,7 +1,12 @@
 // À chaque mise à jour : changer VERSION ici ET dans sw.js, et ajouter une entrée en tête de CHANGES.
-export const VERSION = '1.2.0';
+export const VERSION = '1.2.1';
 
 export const CHANGES = [
+  {
+    version: '1.2.1',
+    date: '2026-12-01',
+    items: ["Codes : le nom du système et « catégorie / grade / stade / type / classe » sont ignorés. « BI-RADS 2 », « catégorie 2 » et « 2 » sont acceptés pour 2 ; « Bosniak IIF » pour IIF ; « Stanford A » ou « A » pour Stanford A."],
+  },
   {
     version: '1.2.0',
     date: '2026-12-01',
