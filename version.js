@@ -1,7 +1,18 @@
 // À chaque mise à jour : changer VERSION ici ET dans sw.js, et ajouter une entrée en tête de CHANGES.
-export const VERSION = '1.1.1';
+export const VERSION = '1.2.0';
 
 export const CHANGES = [
+  {
+    version: '1.2.0',
+    date: '2026-12-01',
+    items: [
+      "« J'avais juste » retient votre réponse pour cette carte : la même formulation sera acceptée aux prochaines révisions.",
+      "Synonymes acceptés : prouvé = confirmé = démontré ; suivi = surveillance = contrôle ; très = hautement = fortement ; optionnel = facultatif ; exérèse = résection ; écho = échographie ; scanner = TDM.",
+      "« + » et « / » comptent comme « et » / « ou » (ex. « fracture et ostéoporose » accepté pour « fracture + ostéoporose »).",
+      "Livre core-v4 : clés raccourcies aux mots qui décident (ex. BI-RADS 6 : « malignité » + « biopsie ») ; variantes acceptées pour certaines réponses.",
+      "Les réponses ajoutées sont dans l'export de progression : envoyez-le pour qu'elles soient intégrées au livre.",
+    ],
+  },
   {
     version: '1.1.1',
     date: '2026-12-01',

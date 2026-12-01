@@ -1,5 +1,5 @@
 {
- "version": "core-v3",
+ "version": "core-v4",
  "tiers": [
   "Radio",
   "Écho",
@@ -135,7 +135,8 @@
           "—"
          ],
          "cle": [
-          "Malignité prouvée par biopsie"
+          "malignité",
+          "biopsie"
          ],
          "id": "SEIN-01-T1-L9"
         }
@@ -1047,7 +1048,7 @@
         "Hématome intramural ou ulcère pénétrant de l'aorte ascendante"
        ],
        "alors": "Même gravité qu'un type A",
-       "cle": "comme un type A"
+       "cle": "type A"
       }
      ],
      "pieges": [
@@ -1958,7 +1959,7 @@
         "Solide unique > 8 mm"
        ],
        "alors": "Envisager TDM, TEP-TDM ou prélèvement à 3 mois",
-       "cle": "3 mois TDM/TEP/prélèvement"
+       "cle": "3 mois"
       },
       {
        "id": "THX-01-R4",
@@ -4328,7 +4329,7 @@
         "Lésion intratendineuse (c)"
        ],
        "alors": "Retour au sport plus long, récidive plus fréquente",
-       "cle": "pronostic moins bon"
+       "cle": "pronostic moins bon | mauvais pronostic | pronostic péjoratif"
       },
       {
        "id": "TRAU-10-R2",
@@ -6947,7 +6948,7 @@
         "O-RADS 4 (échographie)"
        ],
        "alors": "Échographie experte ou IRM, avis d'onco-gynécologie",
-       "cle": "IRM + avis onco-gynéco"
+       "cle": "IRM + onco-gynéco"
       },
       {
        "id": "GYN-01-R5",
@@ -9283,7 +9284,7 @@
         "Genant 3"
        ],
        "alors": "Écrire « fracture vertébrale » avec niveau et grade dans le compte rendu ; orienter vers un bilan d'ostéoporose",
-       "cle": "fracture + bilan ostéoporose"
+       "cle": "fracture + ostéoporose"
       },
       {
        "id": "MSK-06-R2",

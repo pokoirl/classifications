@@ -6,8 +6,22 @@
 const STOP = new Set(['de', 'du', 'la', 'le', 'les', 'l', 'd', 'et', 'à', 'au', 'aux', 'un', 'une', 'des',
   'en', 'par', 'pour', 'sur', 'avec', 'puis', 'ou', 'si', 'qu', 'que', 'est', 'sont', 'dans']);
 
-// Synonymes appliqués des deux côtés (réponse et clé)
-const SYN = { scanner: 'tdm', tomodensitometrie: 'tdm', angioscanner: 'angio tdm', echographie: 'echo' };
+// Synonymes appliqués des deux côtés (réponse et clé).
+// SYN : mot exact → remplacement. GROUPS : tout mot qui commence par une des racines devient le mot de référence.
+const SYN = { scanner: 'tdm', tomodensitometrie: 'tdm', angioscanner: 'angio tdm', echo: 'echographie', us: 'echographie' };
+const GROUPS = [
+  [['prouv', 'confirm', 'demontr', 'authentifi'], 'prouvee'],
+  [['surveill', 'control', 'suivi', 'suivr'], 'surveillance'],
+  [['tres', 'hautement', 'fortement'], 'tres'],
+  [['optionn', 'facultat'], 'optionnel'],
+  [['exerese', 'resection'], 'exerese'],
+  [['echograph'], 'echographie'],
+];
+function canon(t) {
+  if (SYN[t]) return SYN[t];
+  for (const [stems, ref] of GROUPS) if (stems.some(st => t.startsWith(st))) return ref;
+  return t;
+}
 
 function stripAccents(s) {
   return s.normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -19,7 +33,9 @@ function baseClean(s) {
     .replace(/≤/g, '<=').replace(/≥/g, '>=')
     .replace(/(\d),(\d)/g, '$1.$2')              // 0,5 → 0.5
     .replace(/[’']/g, ' ')                       // l'artère → l artère
-    .replace(/(<=|>=|[<>=%+])/g, ' $1 ')         // symboles = mots à part
+    .replace(/\+/g, ' ')                         // « IRM + TDM » = « IRM et TDM »
+    .replace(/(?<!\d)\/|\/(?!\d)/g, ' ')            // « TDM/TEP » = deux mots ; « 1/3 » reste un nombre
+    .replace(/(<=|>=|[<>=%])/g, ' $1 ')           // symboles = mots à part
     .replace(/(\d)([a-zà-ÿ])/g, '$1 $2')            // 4mm → 4 mm
     .replace(/-/g, ' ');                         // 6-12 → 6 12 ; intra-mammaire → intra mammaire
 }
@@ -30,7 +46,7 @@ export function tokens(s) {
     t = t.replace(/^[.\/]+|[.\/]+$/g, '');
     if (!t || STOP.has(t)) continue;
     t = stripAccents(t);
-    if (SYN[t]) out.push(...SYN[t].split(' ')); else out.push(t);
+    out.push(...canon(t).split(' '));
   }
   return out;
 }
@@ -47,7 +63,7 @@ function dl(a, b) {
 }
 
 function tol(w) {
-  if (/[0-9<>=%+]/.test(w) || w.length <= 3) return 0;
+  if (/[0-9<>=%]/.test(w) || w.length <= 3) return 0;
   return w.length <= 7 ? 1 : 2;
 }
 
@@ -61,11 +77,18 @@ function wordFound(k, ans) {
 }
 
 // Un terme est trouvé si chacun de ses mots est dans la réponse (ordre libre).
+// Un terme peut proposer des variantes séparées par « | » : une seule suffit.
 export function termFound(term, answer) {
   const ans = tokens(answer);
-  const kw = tokens(term);
-  if (!kw.length) return false;
-  return kw.every(k => wordFound(k, ans));
+  return String(term).split('|').some(alt => {
+    const kw = tokens(alt);
+    return kw.length > 0 && kw.every(k => wordFound(k, ans));
+  });
+}
+
+// Forme normalisée d'une réponse (pour retenir les réponses validées par « J'avais juste »)
+export function answerKey(s) {
+  return tokens(s).sort().join(' ');
 }
 
 // Tous les termes exigés, ordre libre.

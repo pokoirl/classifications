@@ -1,7 +1,7 @@
 import { VERSION, CHANGES } from './version.js';
 import { kvGet, kvSet, stateAll, statePut, stateReplaceAll, askPersist } from './db.js';
 import { buildCards, allFiches, TIER_ORDER } from './cards.js';
-import { checkTerms, checkCode } from './match.js';
+import { checkTerms, checkCode, answerKey } from './match.js';
 import { buildPlan, gradeCard, nextCardId } from './scheduler.js';
 import { today, offReason, holidaysOfYear, LAST_LUNAR_YEAR, addDays, parse } from './holidays.js';
 
@@ -12,7 +12,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 
 const S = {
   book: null, extended: null, cards: [], byId: {}, states: {}, settings: { goal: 30 },
-  overrides: {}, plan: null, tab: 'reviser', answer: null, ficheCss: '',
+  overrides: {}, accepted: {}, plan: null, tab: 'reviser', answer: null, ficheCss: '',
 };
 
 // ---------- démarrage ----------
@@ -22,6 +22,7 @@ async function init() {
   S.extended = await kvGet('extended');
   S.settings = { goal: 30, ...(await kvGet('settings')) };
   S.overrides = (await kvGet('overrides')) || {};
+  S.accepted = (await kvGet('accepted')) || {};
   for (const st of await stateAll()) S.states[st.id] = st;
   if (S.book) indexCards();
   const bookMsgs = await loadBundled();
@@ -109,6 +110,7 @@ function renderQuestion(c, head) {
 
 function isCorrect(c, text) {
   if (!text.trim()) return false;
+  if ((S.accepted[c.id] || []).includes(answerKey(text))) return true;   // déjà validée par « J'avais juste »
   return c.kind === 'code' ? checkCode(c.keys, text) : checkTerms(c.keys, text);
 }
 
@@ -158,6 +160,12 @@ function sourceOf(fid) {
 
 async function overrideAnswer() {
   const a = S.answer, p = S.plan;
+  // Retenir cette réponse pour cette carte : elle sera acceptée les prochaines fois
+  if (a.text.trim()) {
+    const k = answerKey(a.text);
+    const list = S.accepted[a.id] || (S.accepted[a.id] = []);
+    if (!list.includes(k)) { list.push(k); await kvSet('accepted', S.accepted); }
+  }
   p.relearn = p.relearn.filter(x => x !== a.id);
   if (!a.repeat) {
     const st = gradeCard(a.id, p.prev[a.id], true, p.date, S.overrides);
@@ -306,7 +314,8 @@ async function viewSettings() {
       <div id="impmsg"></div></div>
     <div class="panel"><div class="lbl">Sauvegarde de la progression</div>
       <p class="muted small">La progression n'existe que sur ce téléphone. Exportez-la de temps en temps (Drive, e-mail).
-      Stockage protégé par Android : <b>${persisted ? 'oui' : 'non'}</b></p>
+      Stockage protégé par Android : <b>${persisted ? 'oui' : 'non'}</b><br>
+      Réponses ajoutées avec « J'avais juste » : <b>${Object.values(S.accepted).reduce((n, l) => n + l.length, 0)}</b> (incluses dans l'export)</p>
       <div class="actions col"><button class="sec" id="exp">Exporter la progression</button>
       <label class="btn sec">Importer une progression<input id="impP" type="file" accept=".json,application/json" hidden></label></div></div>
     <div class="panel"><div class="lbl">Prochains jours fériés (semaine)</div>
@@ -413,8 +422,17 @@ async function importFiles(files) {
   else viewSettings().then(() => { $('#impmsg').innerHTML = msgs.map(m => `<p>${m}</p>`).join('') + (p ? '' : '<p class="muted small">Android n\'a pas accordé le stockage protégé : exportez la progression régulièrement.</p>'); });
 }
 
+// Liste lisible des réponses ajoutées, pour corriger les clés du livre
+function acceptedReport() {
+  return Object.entries(S.accepted).map(([id, ks]) => {
+    const c = S.byId[id];
+    return { carte: id, question: c ? c.prompt.map(p => p.text).join(' / ') : '', cle: c ? c.keys : [], reponses: ks };
+  });
+}
+
 async function exportProgress() {
   const data = { app: 'classifications', version: VERSION, date: today(), settings: S.settings, overrides: S.overrides,
+    accepted: S.accepted, acceptedText: acceptedReport(),
     plan: await kvGet('plan'), states: Object.values(S.states) };
   const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
   const a = document.createElement('a');
@@ -434,6 +452,7 @@ async function importProgress(file) {
   S.states = Object.fromEntries(data.states.map(s => [s.id, s]));
   S.settings = { goal: 30, ...data.settings }; await kvSet('settings', S.settings);
   S.overrides = data.overrides || {}; await kvSet('overrides', S.overrides);
+  S.accepted = data.accepted || {}; await kvSet('accepted', S.accepted);
   await kvSet('plan', data.plan && data.plan.date === today() ? data.plan : null);
   alert('Progression importée.');
   viewSettings();
