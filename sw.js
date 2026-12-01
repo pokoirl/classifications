@@ -1,12 +1,11 @@
-// Fonctionnement hors ligne : app + livre (data/) en cache.
-// Changer VERSION à chaque mise à jour de l'app OU du livre (même numéro que js/version.js), sinon les téléphones gardent l'ancien cache.
-const VERSION = '1.1.0';
+// Fonctionnement hors ligne : app + livre (book.json, extended.json) en cache.
+// Changer VERSION à chaque mise à jour de l'app OU du livre (même numéro que version.js), sinon les téléphones gardent l'ancien cache.
+const VERSION = '1.1.1';
 const CACHE = 'classifications-' + VERSION;
 const FILES = [
-  './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'css/fiche.css',
-  'js/app.js', 'js/version.js', 'js/db.js', 'js/cards.js', 'js/match.js', 'js/fsrs.js', 'js/scheduler.js', 'js/holidays.js',
-  'icons/icon-192.png', 'icons/icon-512.png',
-  'data/book.json', 'data/extended.json',
+  './', 'index.html', 'manifest.webmanifest', 'app.css', 'fiche.css',
+  'app.js', 'version.js', 'db.js', 'cards.js', 'match.js', 'fsrs.js', 'scheduler.js', 'holidays.js',
+  'icon-192.png', 'icon-512.png', 'book.json', 'extended.json',
 ];
 
 self.addEventListener('install', e => {

@@ -1,0 +1,32 @@
+
+
+body { font-family: 'DejaVu Sans', sans-serif; font-size: 8.4pt; color: #1b1f24; line-height: 1.32; }
+.cols { column-count: 2; column-gap: 6mm; column-rule: 0.4px solid #ccc; }
+h1 { font-size: 11.5pt; color: #fff; background: #12355b; padding: 1.2mm 2.5mm; margin: 0 0 2.5mm; }
+.fiche { margin-bottom: 4mm; }
+.blk { break-inside: avoid; }
+h2 { font-size: 10.5pt; color: #12355b; margin: 0 0 0.8mm; border-bottom: 1.2px solid #12355b; padding-bottom: 0.6mm; }
+h2 .n { display: inline-block; background: #12355b; color: #fff; padding: 0 1.6mm; border-radius: 1mm; margin-right: 1mm; font-size: 8.6pt; }
+h3 { font-size: 8.6pt; color: #7a2e3a; margin: 1.6mm 0 0.5mm; }
+.meta { font-size: 7.6pt; color: #555; margin-bottom: 0.8mm; }
+.tier { display: inline-block; border: 0.6px solid #12355b; color: #12355b; border-radius: 1mm; padding: 0 1.2mm; margin-right: 1mm; font-weight: bold; font-size: 6.6pt; }
+.but { margin: 0.5mm 0 1mm; font-style: italic; }
+ul, ol { margin: 0.4mm 0 0.6mm; padding-left: 4.2mm; }
+li { margin-bottom: 0.3mm; }
+.tcap { font-size: 7.4pt; color: #12355b; font-weight: bold; margin-top: 1.4mm; }
+.tid { color: #8a94a1; font-weight: normal; margin-right: 0.8mm; }
+.ttype { font-size: 6.4pt; font-weight: normal; border-radius: 0.8mm; padding: 0 1mm; color: #fff; }
+.ttype.grades { background: #3c6e9e; } .ttype.matrice { background: #8a6d3b; }
+table { width: 100%; border-collapse: collapse; margin: 0.6mm 0 1.2mm; font-size: 7.7pt; }
+th { background: #eef2f7; color: #12355b; text-align: left; padding: 0.8mm 1mm; border: 0.4px solid #c8d2de; }
+td { padding: 0.8mm 1mm; border: 0.4px solid #d5dbe3; vertical-align: top; }
+td.code { font-weight: bold; white-space: nowrap; }
+td.code.long { white-space: normal; }
+td.code .nom { font-weight: normal; color: #555; white-space: normal; }
+table.rg th { background: #f6ecee; color: #7a2e3a; }
+table.rg td.si { width: 42%; font-weight: bold; }
+table.rg td.ar { width: 3mm; text-align: center; color: #7a2e3a; font-weight: bold; border-left: none; border-right: none; }
+.src { font-size: 7pt; color: #666; margin-top: 1mm; }
+figure { margin: 1.2mm 0; text-align: center; }
+figure img, figure svg { width: 100%; max-height: 40mm; object-fit: contain; }
+figcaption { font-size: 7pt; color: #555; margin-top: 0.4mm; }
